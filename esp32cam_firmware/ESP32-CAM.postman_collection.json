@@ -1,0 +1,119 @@
+{
+  "info": {
+    "_postman_id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+    "name": "ESP32-CAM Face API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://192.168.1.188",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Status",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/status",
+          "host": ["{{base_url}}"],
+          "path": ["status"]
+        },
+        "description": "Returns camera status and number of enrolled faces.\n\nResponse: {\"status\":\"ok\",\"camera\":\"OV2640\",\"enrolled\":2}"
+      }
+    },
+    {
+      "name": "Capture",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/capture",
+          "host": ["{{base_url}}"],
+          "path": ["capture"]
+        },
+        "description": "Returns a JPEG image from the camera."
+      }
+    },
+    {
+      "name": "Enroll Face",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/enroll?name=Alice",
+          "host": ["{{base_url}}"],
+          "path": ["enroll"],
+          "query": [
+            {
+              "key": "name",
+              "value": "Alice"
+            }
+          ]
+        },
+        "description": "Captures a frame, detects a face, and enrolls it.\n\nSuccess: {\"id\":0,\"name\":\"Alice\"}\nErrors: {\"error\":\"no_face\"} | {\"error\":\"capture_failed\"}"
+      }
+    },
+    {
+      "name": "Recognize Face",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/recognize",
+          "host": ["{{base_url}}"],
+          "path": ["recognize"]
+        },
+        "description": "Captures a frame and matches against enrolled faces.\n\nMatch:   {\"id\":0,\"name\":\"Alice\",\"similarity\":0.903}\nUnknown: {\"id\":-1,\"name\":\"\",\"similarity\":0.421}\nErrors:  {\"error\":\"no_face\"} | {\"error\":\"capture_failed\"}"
+      }
+    },
+    {
+      "name": "List Enrolled",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/enrolled",
+          "host": ["{{base_url}}"],
+          "path": ["enrolled"]
+        },
+        "description": "Returns all enrolled face IDs and names.\n\nResponse: [{\"id\":0,\"name\":\"Alice\"},{\"id\":1,\"name\":\"Bob\"}]"
+      }
+    },
+    {
+      "name": "Delete Enrolled",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/enrolled?id=0",
+          "host": ["{{base_url}}"],
+          "path": ["enrolled"],
+          "query": [
+            {
+              "key": "id",
+              "value": "0"
+            }
+          ]
+        },
+        "description": "Deletes an enrolled face by ID.\n\nSuccess: {\"deleted\":0,\"remaining\":1}\nErrors:  {\"error\":\"id not found\"} | {\"error\":\"missing id param\"}"
+      }
+    },
+    {
+      "name": "Read QR Code",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/qr",
+          "host": ["{{base_url}}"],
+          "path": ["qr"]
+        },
+        "description": "Scans for a QR code (shoots at QQVGA 160x120).\n\nSuccess: {\"data\":\"https://example.com\",\"version\":2,\"type\":2}\nErrors:  {\"error\":\"no_qr_found\"} | {\"error\":\"decode_failed\",\"reason\":\"...\"} | {\"error\":\"capture_failed\"} | {\"error\":\"out_of_memory\"}"
+      }
+    }
+  ]
+}
